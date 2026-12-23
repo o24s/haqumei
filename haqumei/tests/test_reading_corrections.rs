@@ -1763,6 +1763,23 @@ fn room_counter_is_not_changed_back_to_beya() {
 }
 
 #[test]
+fn nenji_counter_uses_the_same_four_as_nendo() {
+    let mut raw = OpenJTalk::new().unwrap();
+    for (number, expected) in [("４", "ヨ"), ("５", "ゴ")] {
+        let numeral = raw.run_mecab(number).unwrap();
+        for counter in [
+            "年次,名詞,接尾,助数詞,*,*,*,年次,ネンジ,ネンジ,1/3,C1",
+            "年度,名詞,接尾,助数詞,*,*,*,年度,ネンド,ネンド,1/3,C1",
+        ] {
+            let features = raw
+                .run_njd_from_mecab([numeral[0].as_str(), counter])
+                .unwrap();
+            assert_eq!(features[0].pron, expected, "{number}{counter}");
+        }
+    }
+}
+
+#[test]
 fn group_quantities_and_class_numbers() {
     let mut engine = Haqumei::new().unwrap();
     for (text, kana) in [

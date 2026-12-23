@@ -18,7 +18,7 @@ pub const CONVERSION_TABLE: [(Keys, DigitLUT); 12] = [
 ];
 
 const NUMERATIVE_CLASS1B: Keys = phf_set! {
-    "年", "円", "年間", "年生", "年代", "年度", "年版", "年余",
+    "年", "円", "年間", "年生", "年代", "年度", "年次", "年版", "年余",
     "年来", "えん",
 };
 pub const CONV_TABLE1B: DigitLUT = phf_map! {
