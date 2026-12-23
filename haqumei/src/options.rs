@@ -254,7 +254,8 @@ pub struct HaqumeiOptions {
     /// デフォルトで有効になっています。
     pub modify_acc_after_chaining: bool,
 
-    /// 踊り字 (e.g., 々, ヽ, ヾ) の展開を有効にする。
+    /// 踊り字 (々、〻、ヽ、ヾなど) の展開を有効にします。
+    /// 漢字に続く二の字点「〻」は「々」として辞書を引きます。
     ///
     /// デフォルトで有効になっています。
     pub process_odoriji: bool,

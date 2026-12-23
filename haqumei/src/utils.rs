@@ -178,7 +178,7 @@ pub(crate) fn count_mora(text: &str) -> usize {
 pub(crate) fn has_odori_chars(surface: &str) -> bool {
     surface
         .chars()
-        .any(|c| matches!(c, '々' | 'ゝ' | 'ゞ' | 'ヽ' | 'ヾ'))
+        .any(|c| matches!(c, '々' | '〻' | 'ゝ' | 'ゞ' | 'ヽ' | 'ヾ'))
 }
 
 #[inline(always)]
@@ -365,6 +365,7 @@ pub(crate) fn get_known_symbol_feature(c: &str) -> Option<&'static str> {
         "〔" => Some("記号,括弧開,*,*,*,*,〔,〔,〔,*/*,*"),
         "〕" => Some("記号,括弧閉,*,*,*,*,〕,〕,〕,*/*,*"),
         "〜" => Some("記号,一般,*,*,*,*,〜,〜,〜,*/*,*"),
+        "〻" => Some("記号,一般,*,*,*,*,〻,〻,〻,*/*,*"),
         "゛" => Some("記号,一般,*,*,*,*,゛,゛,゛,*/*,*"),
         "゜" => Some("記号,一般,*,*,*,*,゜,゜,゜,*/*,*"),
         "ゝ" => Some("記号,一般,*,*,*,*,ゝ,ゝ,ゝ,*/*,*"),

@@ -90,6 +90,21 @@ fn registered_zero_keeps_its_reading_and_span_between_digits() {
 }
 
 #[test]
+fn registered_vertical_iteration_marks_keep_their_reading() {
+    let (_temp, mut engine) =
+        engine("時〻,1345,1345,-20000,名詞,一般,*,*,*,*,時〻,トキトキ,トキトキ,2/4,C1\n");
+    let text = "時〻、日〻";
+    let (features, morphs) = engine.run_frontend_detailed(text).unwrap();
+    assert_eq!(engine.run_frontend(text).unwrap(), features);
+    assert!(morphs[0].is_from_user_dictionary());
+    assert_eq!(features[0].acc, 2);
+    assert_eq!(engine.g2k(text).unwrap(), "トキトキ、ヒビ");
+    let mapped = engine.g2p_mapping_prosody(text).unwrap();
+    assert_eq!(mapped[0].char_span, 0..2);
+    assert_eq!(mapped[2].char_span, 3..5);
+}
+
+#[test]
 fn protected_iteration_marks_keep_their_registered_readings() {
     let (_temp, mut engine) = engine(concat!(
         "々,1345,1345,-20000,名詞,一般,*,*,*,*,々,ノマ,ノマ,0/2,C1\n",

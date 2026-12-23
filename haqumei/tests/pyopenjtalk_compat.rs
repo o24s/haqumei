@@ -655,6 +655,99 @@ mod tests {
     }
 
     #[test]
+    fn vertical_iteration_marks_keep_the_input_spelling() {
+        let mut engine = Haqumei::new().unwrap();
+        for (text, kana) in [
+            ("時〻", "トキドキ"),
+            ("時〻〻", "トキドキドキ"),
+            ("代々〻", "ダイダイダイ"),
+            ("愛〻", "アイアイ"),
+            ("𩸽〻", "ホッケホッケ"),
+            ("日〻の生活", "ヒビノセーカツ"),
+            ("時〻刻〻変わる", "ジジコッコクカワル"),
+        ] {
+            assert_eq!(engine.g2k(text).unwrap(), kana, "{text}");
+            assert_eq!(
+                engine.g2p_prosody(text).unwrap(),
+                engine.g2p_prosody(&text.replace('〻', "々")).unwrap(),
+                "{text}"
+            );
+            let (features, morphs) = engine.run_frontend_detailed(text).unwrap();
+            assert_eq!(engine.run_frontend(text).unwrap(), features);
+            let mapping = engine.g2p_mapping(text).unwrap();
+            let prosody = engine.g2p_mapping_prosody(text).unwrap();
+            assert_eq!(mapping.len(), morphs.len(), "{text}");
+            assert_eq!(prosody.len(), morphs.len(), "{text}");
+            let mut start = 0;
+            for (i, morph) in morphs.iter().enumerate() {
+                let end = start + morph.surface.chars().count();
+                assert_eq!(morph.char_span, start..end);
+                assert_eq!(mapping[i].word, morph.surface);
+                assert_eq!(prosody[i].word, morph.surface);
+                assert_eq!(mapping[i].char_span, start..end);
+                assert_eq!(prosody[i].char_span, start..end);
+                start = end;
+            }
+            assert_eq!(
+                mapping.iter().map(|m| m.word.as_str()).collect::<String>(),
+                text
+            );
+        }
+    }
+
+    #[test]
+    fn vertical_iteration_marks_require_an_adjacent_kanji() {
+        let mut engine = Haqumei::new().unwrap();
+        for text in ["〻", "あ〻", "食べ〻", "代 〻", "あ〻〻"] {
+            assert_eq!(
+                engine.run_frontend(text).unwrap(),
+                engine.run_frontend_detailed(text).unwrap().0,
+                "{text}"
+            );
+            assert!(engine.g2k(text).unwrap().ends_with('〻'), "{text}");
+            let mapped = engine.g2p_mapping(text).unwrap();
+            let end = text.chars().count();
+            let last = mapped.last().unwrap();
+            assert_eq!(last.word, "〻", "{text}");
+            assert_eq!(last.char_span, end - 1..end, "{text}");
+            assert_eq!(last.phonemes, [Phoneme::Pau], "{text}");
+        }
+        for text in ["辻\u{fe00}〻", "辻\u{e0100}〻"] {
+            assert_eq!(engine.g2k(text).unwrap(), "ツジツジ");
+        }
+        assert!(
+            engine
+                .analyze_lattice("時〻")
+                .unwrap()
+                .iter()
+                .any(|n| { n.is_best && n.surface == "時〻" && n.char_span == (0..2) })
+        );
+        engine.options.process_odoriji = false;
+        assert_ne!(engine.g2k("時〻").unwrap(), "トキドキ");
+    }
+
+    #[test]
+    fn iteration_mark_expansion_includes_the_following_kanji_across_spaces() {
+        let mut engine = Haqumei::new().unwrap();
+        for mark in ['々', '〻'] {
+            for space in ["", " "] {
+                let text = format!("学生{mark}{space}活は");
+                let mapped = engine.g2p_mapping_detailed(&text).unwrap();
+                let prosody = engine.g2p_mapping_prosody(&text).unwrap();
+                let end = 4 + space.len();
+                assert_eq!(mapped[1].word, "生活");
+                assert_eq!(mapped[1].char_span, 2..end);
+                assert_eq!(prosody[1].char_span, 2..end);
+                assert_eq!(mapped.last().unwrap().char_span, end..end + 1);
+                if !space.is_empty() {
+                    assert_eq!(mapped[2].phonemes, [Phoneme::Sp]);
+                    assert_eq!(mapped[2].char_span, 3..4);
+                }
+            }
+        }
+    }
+
+    #[test]
     fn test_g2p_mapping_odori_resync() {
         let mut haqumei = Haqumei::new().unwrap();
         let mapping = haqumei.g2p_mapping_detailed("学生々活は楽しい").unwrap();

@@ -103,6 +103,14 @@ pub struct OpenJTalk {
     pub(crate) follows_global: bool,
 }
 
+fn split_unknown_symbols(surface: &str, split_all: bool) -> bool {
+    // 二の字点を収録していない辞書では「　〻」も1語の未知語になる。
+    // Unicode では「〻」が文字に分類されるので、記号として明示する。
+    let vertical = surface.contains('〻');
+    (vertical || ((split_all || surface.contains(['！', '？'])) && surface.chars().count() > 1))
+        && surface.chars().all(|c| c == '〻' || !c.is_alphanumeric())
+}
+
 impl OpenJTalk {
     /// 現在のグローバルな辞書を使って、`OpenJTalk` インスタンスを作成します。
     ///
@@ -875,11 +883,7 @@ impl OpenJTalk {
             previous_numeric = numeric;
             // 未知記号と一語にまとめられた「！」「？」は、NJDで読点に変わる。
             // 詳細解析と同じ記号の素性に分け、疑問・感嘆の区別を保つ。
-            if node.is_unknown
-                && surface.contains(['！', '？'])
-                && surface.chars().all(|c| !c.is_alphanumeric())
-                && surface.chars().count() > 1
-            {
+            if node.is_unknown && split_unknown_symbols(surface, false) {
                 for ch in surface.chars() {
                     let symbol = ch.to_string();
                     let known = get_known_symbol_feature(&symbol);
@@ -946,11 +950,7 @@ impl OpenJTalk {
                 is_unknown: node.is_unknown,
                 is_ignored,
             };
-            if node.is_unknown
-                && (split_symbols || surface.contains(['！', '？']))
-                && surface.chars().all(|c| !c.is_alphanumeric())
-                && surface.chars().count() > 1
-            {
+            if node.is_unknown && split_unknown_symbols(surface, split_symbols) {
                 for (offset, ch) in surface.chars().enumerate() {
                     let surface = ch.to_string();
                     let known = get_known_symbol_feature(&surface);

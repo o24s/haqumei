@@ -387,14 +387,19 @@ pub(super) fn consume_odori_morphs(
     morph_idx: usize,
     map_word: &str,
 ) -> usize {
-    let mut consumed = 1;
-    if let Some(ahead) = morphs.get(morph_idx + 1)
-        && !ahead.is_ignored
+    // NJD は「学生々 活」の空白を除いて「生活」にまとめる。
+    // 後続語と完全に一致する場合は、踊り字だけを展開した可能性がある。
+    let mut next = morph_idx + 1;
+    while morphs.get(next).is_some_and(|m| m.is_ignored) {
+        next += 1;
+    }
+    if let Some(ahead) = morphs.get(next)
+        && ahead.surface.len() < map_word.len()
         && map_word.ends_with(&ahead.surface)
     {
-        consumed += 1;
+        return next + 1 - morph_idx;
     }
-    consumed
+    1
 }
 
 #[rustfmt::skip]
