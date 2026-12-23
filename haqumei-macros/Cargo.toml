@@ -11,11 +11,7 @@ readme = "README.md"
 [lib]
 proc-macro = true
 
-[features]
-serde = ["dep:serde"]
-
 [dependencies]
 syn.workspace = true
 quote.workspace = true
 proc-macro2.workspace = true
-serde = { workspace = true, features = ["derive"], optional = true }
