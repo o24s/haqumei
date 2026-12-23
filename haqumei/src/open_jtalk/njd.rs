@@ -530,11 +530,11 @@ fn modify_placeholder_maru(nodes: &mut [haqumei_jpreprocess_njd::NJDNode], prote
     let mut i = 0;
     while i < nodes.len() {
         let start = i;
-        if protected[i] || !number::is_zero_candidate(&nodes[i]) {
+        if protected[i] || nodes[i].get_string() != "〇" {
             i += 1;
             continue;
         }
-        while i < nodes.len() && !protected[i] && number::is_zero_candidate(&nodes[i]) {
+        while i < nodes.len() && !protected[i] && nodes[i].get_string() == "〇" {
             i += 1;
         }
         // 「二〇〇〇年」「一〇〇周年」は数値として展開するため、先行する数詞が

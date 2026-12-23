@@ -274,19 +274,16 @@ pub(super) fn remove_number_spaces(nodes: &mut Vec<NJDNode>) {
     });
 }
 
-// 一般名詞として登録した「〇」は、読みの保護が無効でも数詞や伏字に変えない。
-pub(super) fn is_zero_candidate(node: &NJDNode) -> bool {
-    node.get_string() == "〇"
-        && (node.get_pos().is_kazu() || matches!(node.get_pos(), POS::Kigou(_)))
-}
-
 pub(super) fn restore_numeric_zeros(nodes: &mut [NJDNode], protected: &[bool]) {
     let mut start = 0;
     while start < nodes.len() {
+        // 辞書には数詞と記号の「〇」がある。一般名詞で登録した「〇」は数字列に含めない。
         let numeric_digit = |i: usize| {
+            let node = &nodes[i];
             !protected[i]
-                && is_digit(&nodes[i])
-                && (nodes[i].get_pos().is_kazu() || is_zero_candidate(&nodes[i]))
+                && is_digit(node)
+                && (node.get_pos().is_kazu()
+                    || (node.get_string() == "〇" && matches!(node.get_pos(), POS::Kigou(_))))
         };
         if !numeric_digit(start) {
             start += 1;

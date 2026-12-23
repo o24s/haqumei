@@ -61,7 +61,7 @@ fn registered_zero_keeps_its_reading_and_span_between_digits() {
             "〇,1345,1345,-20000,{pos},一般,*,*,*,*,〇,レイ,レイ,1/2,C3\n"
         ));
         engine.options.protect_user_dict_readings = protected;
-        for text in ["六〇九", "一〇〇一号室", "〇〇"] {
+        for text in ["六〇九", "一〇〇一号室"] {
             let (features, morphs) = engine.run_frontend_detailed(text).unwrap();
             assert_eq!(engine.run_frontend(text).unwrap(), features, "{text}");
             let mapped = engine.g2p_mapping_detailed(text).unwrap();
@@ -82,6 +82,10 @@ fn registered_zero_keeps_its_reading_and_span_between_digits() {
                 assert_eq!(prosody.last().unwrap().char_span, 4..6);
             }
         }
+        let repeated = engine.run_frontend("〇〇").unwrap();
+        let expected = if protected { "レイ" } else { "マル" };
+        assert_eq!(repeated.len(), 2);
+        assert!(repeated.iter().all(|f| f.read == expected));
     }
 }
 
