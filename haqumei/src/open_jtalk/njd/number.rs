@@ -274,21 +274,33 @@ pub(super) fn remove_number_spaces(nodes: &mut Vec<NJDNode>) {
     });
 }
 
+// 一般名詞として登録した「〇」は、読みの保護が無効でも数詞や伏字に変えない。
+pub(super) fn is_zero_candidate(node: &NJDNode) -> bool {
+    node.get_string() == "〇"
+        && (node.get_pos().is_kazu() || matches!(node.get_pos(), POS::Kigou(_)))
+}
+
 pub(super) fn restore_numeric_zeros(nodes: &mut [NJDNode], protected: &[bool]) {
     let mut start = 0;
     while start < nodes.len() {
-        if !is_digit(&nodes[start]) {
+        let numeric_digit = |i: usize| {
+            !protected[i]
+                && is_digit(&nodes[i])
+                && (nodes[i].get_pos().is_kazu() || is_zero_candidate(&nodes[i]))
+        };
+        if !numeric_digit(start) {
             start += 1;
             continue;
         }
         let mut end = start;
         let mut has_other_digit = false;
         while end < nodes.len() {
-            if is_digit(&nodes[end]) {
+            if numeric_digit(end) {
                 has_other_digit |= nodes[end].get_string() != "〇";
                 end += 1;
             } else if is_separator(nodes[end].get_string())
-                && nodes.get(end + 1).is_some_and(is_digit)
+                && end + 1 < nodes.len()
+                && numeric_digit(end + 1)
             {
                 end += 1;
             } else {
@@ -298,9 +310,8 @@ pub(super) fn restore_numeric_zeros(nodes: &mut [NJDNode], protected: &[bool]) {
         let postal = start > 0 && nodes[start - 1].get_string() == "〒";
         let numeric = has_other_digit || postal;
         if numeric && end - start > 1 {
-            for i in start..end {
-                if nodes[i].get_string() == "〇" && !protected[i] {
-                    let node = &mut nodes[i];
+            for node in &mut nodes[start..end] {
+                if node.get_string() == "〇" {
                     node.get_details_mut().pos = POS::Meishi(Meishi::Kazu);
                     node.get_details_mut().pos_original = None;
                     node.set_read("ゼロ");

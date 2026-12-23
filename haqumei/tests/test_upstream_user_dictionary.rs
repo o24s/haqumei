@@ -55,6 +55,37 @@ fn halfwidth_voicing_does_not_replace_a_registered_variant_word() {
 }
 
 #[test]
+fn registered_zero_keeps_its_reading_and_span_between_digits() {
+    for (pos, protected) in [("名詞", false), ("名詞", true), ("記号", true)] {
+        let (_temp, mut engine) = engine(&format!(
+            "〇,1345,1345,-20000,{pos},一般,*,*,*,*,〇,レイ,レイ,1/2,C3\n"
+        ));
+        engine.options.protect_user_dict_readings = protected;
+        for text in ["六〇九", "一〇〇一号室", "〇〇"] {
+            let (features, morphs) = engine.run_frontend_detailed(text).unwrap();
+            assert_eq!(engine.run_frontend(text).unwrap(), features, "{text}");
+            let mapped = engine.g2p_mapping_detailed(text).unwrap();
+            let prosody = engine.g2p_mapping_prosody(text).unwrap();
+            for (i, c) in text.chars().enumerate() {
+                if c == '〇' {
+                    assert!(morphs[i].is_from_user_dictionary(), "{text}");
+                    assert_eq!(features[i].pos, pos, "{text}");
+                    assert_eq!(features[i].read, "レイ", "{text}");
+                    assert_eq!(features[i].pron, "レイ", "{text}");
+                    assert_eq!(mapped[i].char_span, i..i + 1, "{text}");
+                    assert_eq!(prosody[i].char_span, i..i + 1, "{text}");
+                }
+            }
+            if text.ends_with("号室") {
+                assert_eq!(features.last().unwrap().read, "ゴウシツ");
+                assert_eq!(mapped.last().unwrap().char_span, 4..6);
+                assert_eq!(prosody.last().unwrap().char_span, 4..6);
+            }
+        }
+    }
+}
+
+#[test]
 fn protected_iteration_marks_keep_their_registered_readings() {
     let (_temp, mut engine) = engine(concat!(
         "々,1345,1345,-20000,名詞,一般,*,*,*,*,々,ノマ,ノマ,0/2,C1\n",

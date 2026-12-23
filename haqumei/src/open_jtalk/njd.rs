@@ -530,11 +530,11 @@ fn modify_placeholder_maru(nodes: &mut [haqumei_jpreprocess_njd::NJDNode], prote
     let mut i = 0;
     while i < nodes.len() {
         let start = i;
-        if nodes[i].get_string() != "〇" {
+        if protected[i] || !number::is_zero_candidate(&nodes[i]) {
             i += 1;
             continue;
         }
-        while i < nodes.len() && nodes[i].get_string() == "〇" {
+        while i < nodes.len() && !protected[i] && number::is_zero_candidate(&nodes[i]) {
             i += 1;
         }
         // 「二〇〇〇年」「一〇〇周年」は数値として展開するため、先行する数詞が
@@ -545,10 +545,7 @@ fn modify_placeholder_maru(nodes: &mut [haqumei_jpreprocess_njd::NJDNode], prote
         {
             continue;
         }
-        for (node, &is_protected) in nodes[start..i].iter_mut().zip(&protected[start..i]) {
-            if is_protected {
-                continue;
-            }
+        for node in &mut nodes[start..i] {
             // 記号のままではカナ出力に表層形が残り、句も結合されない。
             // 数詞処理より前に名詞へ変え、句の核はアクセント結合で決める。
             node.get_details_mut().pos = POS::Meishi(Meishi::General);
