@@ -91,7 +91,8 @@ static KANALIZER: LazyLock<Mutex<Kanalizer>> = LazyLock::new(|| {
 });
 
 #[cfg(feature = "inference")]
-fn ort_environment() -> ort::Result<&'static Environment> {
+/// Haqumei と同じプロセスで ONNX Runtime を使うための共有環境を返します。
+pub fn ort_environment() -> ort::Result<&'static Environment> {
     static ENVIRONMENT: LazyLock<ort::Result<Environment>> = LazyLock::new(|| ort::init().build());
     ENVIRONMENT
         .as_ref()
