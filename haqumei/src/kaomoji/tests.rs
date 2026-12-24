@@ -1,5 +1,7 @@
 #![cfg(all(feature = "embed-dictionary", feature = "dictionary-compiler"))]
 
+use std::sync::Arc;
+
 use crate::{Haqumei, HaqumeiOptions, UnicodeNormalization};
 
 #[test]
@@ -31,15 +33,18 @@ fn user_dictionary_entries_are_kept_even_without_reading_protection() {
             .add_input_file(&csv)
             .run()
             .unwrap();
+
+        // 同じユーザー辞書を使う組合せでは辞書を共有し、解析器だけを新しく作る。
+        let shared = Arc::new(Dictionary::from_path(&dictionary.dict_dir, Some(&dic)).unwrap());
+
         for mode in [
             UnicodeNormalization::None,
             UnicodeNormalization::Nfc,
             UnicodeNormalization::Nfkc,
         ] {
             for protect in [false, true] {
-                let mut engine = Haqumei::from_path_with_userdict(
-                    &dictionary.dict_dir,
-                    &dic,
+                let mut engine = Haqumei::from_shared_dictionary(
+                    Arc::clone(&shared),
                     HaqumeiOptions {
                         normalize_unicode: mode,
                         protect_user_dict_readings: protect,
