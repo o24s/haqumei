@@ -41,7 +41,7 @@ haqumei-jpreprocess-jpcommon = { version = "0.1.2", path = "haqumei-jpreprocess-
 haqumei-jpreprocess-njd = { version = "0.1.3", path = "haqumei-jpreprocess-njd" }
 haqumei-jpreprocess-window = { version = "0.1.0", path = "haqumei-jpreprocess-window" }
 haqumei-kanalizer = { version = "0.1.7", path = "haqumei-kanalizer" }
-haqumei-macros = { version = "0.1.6", path = "haqumei-macros" }
+haqumei-macros = { version = "0.1.7", path = "haqumei-macros" }
 hex = "0.4.3"
 log = "0.4.35"
 moka = { version = "0.12.16", features = ["sync"] }

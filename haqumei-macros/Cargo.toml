@@ -1,6 +1,6 @@
 [package]
 name = "haqumei-macros"
-version = "0.1.6"
+version = "0.1.7"
 edition = "2024"
 authors = ["o24s <fulmlumo@gmail.com>"]
 description = "Procedural macros for the Haqumei Japanese G2P library."
@@ -10,6 +10,9 @@ readme = "README.md"
 
 [lib]
 proc-macro = true
+
+[features]
+serde = []
 
 [dependencies]
 syn.workspace = true
