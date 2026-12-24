@@ -14,10 +14,10 @@ use std::{
 
 #[cfg(feature = "download-dictionary")]
 const DICTIONARY_URL: &str =
-    "https://github.com/o24s/haqumei/releases/download/dictionary-20261115/dictionary.tar.zst";
+    "https://github.com/o24s/haqumei/releases/download/dictionary-20261224/dictionary.tar.zst";
 #[cfg(feature = "download-dictionary")]
 const COMPRESSED_DICTIONARY_HASH: &str =
-    "ec2ffb897657ab4747fc5f72a36f51157dd666556df2480abd7fbe53dcceebec";
+    "31c43341f2fa2b9747c00abb5133f4bd24d5a28bfc0042d64b24e1b7cce8c929";
 const DICTIONARY_NAME: &str = "dictionary.tar.zst";
 const RUNTIME_DICTIONARY_FILES: [&str; 3] = ["char.bin", "matrix.bin", "system.bin"];
 const DICTIONARY_LICENSE_NAME: &str = "COPYING";
